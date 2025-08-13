@@ -316,10 +316,8 @@
 
 <script>
 (() => {
-    // Constantes
     const STORAGE_KEY = 'academiaClientes';
 
-    // Elementos
     const tableBody = document.getElementById('tableBody');
     const searchInput = document.getElementById('searchInput');
     const btnSearch = document.getElementById('btnSearch');
@@ -328,48 +326,40 @@
     const formCadastro = document.getElementById('formCadastro');
     const btnCancel = document.getElementById('btnCancel');
 
-    // Pega clientes do localStorage (ou vazio)
     function getClientes() {
         const data = localStorage.getItem(STORAGE_KEY);
         return data ? JSON.parse(data) : [];
     }
 
-    // Salva clientes no localStorage
     function saveClientes(clientes) {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(clientes));
     }
 
-    // Formata data para dd/mm/yyyy
     function formatDate(date) {
         const d = new Date(date);
         return d.toLocaleDateString('pt-BR');
     }
 
-    // Calcula dias restantes para vencimento +30 dias
     function calculaDiasRestantes(dataCadastro) {
         const vencimento = new Date(dataCadastro);
         vencimento.setDate(vencimento.getDate() + 30);
         const hoje = new Date();
-        // Zera hora para contar só dias
         vencimento.setHours(0,0,0,0);
         hoje.setHours(0,0,0,0);
         const diffTime = vencimento - hoje;
         return Math.ceil(diffTime / (1000 * 60 * 60 * 24));
     }
 
-    // Renderiza a tabela de clientes (filtra se pesquisa)
     function renderTable(pesquisa = '') {
         const clientes = getClientes();
         const filtro = pesquisa.trim().toLowerCase();
 
-        // Filtrar clientes que contenham o texto na nome, telefone ou cpf
         const clientesFiltrados = clientes.filter(c => 
             c.nome.toLowerCase().includes(filtro) ||
             c.telefone.toLowerCase().includes(filtro) ||
             c.cpf.toLowerCase().includes(filtro)
         );
 
-        // Limpa tabela
         tableBody.innerHTML = '';
 
         if (clientesFiltrados.length === 0) {
@@ -378,7 +368,6 @@
             return;
         }
 
-        // Gera linhas
         clientesFiltrados.forEach(c => {
             const diasRestantes = calculaDiasRestantes(c.dataCadastro);
             let classeTag = '';
@@ -409,7 +398,6 @@
             tableBody.appendChild(tr);
         });
 
-        // Adiciona evento para botões de excluir
         document.querySelectorAll('.btn-delete').forEach(btn => {
             btn.addEventListener('click', e => {
                 const id = e.target.getAttribute('data-id');
@@ -420,12 +408,10 @@
         });
     }
 
-    // Gera ID único (simples)
     function gerarId() {
         return Date.now().toString() + Math.floor(Math.random() * 1000);
     }
 
-    // Adiciona cliente
     function adicionarCliente(cliente) {
         const clientes = getClientes();
         clientes.push(cliente);
@@ -433,7 +419,6 @@
         renderTable();
     }
 
-    // Excluir cliente
     function excluirCliente(id) {
         let clientes = getClientes();
         clientes = clientes.filter(c => c.id !== id);
@@ -441,19 +426,16 @@
         renderTable(searchInput.value);
     }
 
-    // Abrir modal
     function abrirModal() {
         modal.classList.add('active');
         formCadastro.reset();
         document.getElementById('nome').focus();
     }
 
-    // Fechar modal
     function fecharModal() {
         modal.classList.remove('active');
     }
 
-    // Inicialização
     function init() {
         renderTable();
 
@@ -483,4 +465,18 @@
                     nome,
                     telefone,
                     cpf,
-                    dataCadastro: new Date
+                    dataCadastro: new Date().toISOString()
+                };
+                adicionarCliente(novoCliente);
+                fecharModal();
+            }
+        });
+    }
+
+    init();
+
+})();
+</script>
+
+</body>
+</html>
