@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<title>🏋️ Academia - Lista de Clientes</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<style>
+    /* Seu CSS adaptado (simplificado para este exemplo) */
+    :root{
+        --bg:#121212; 
+        --card:#1e1e1e; 
+        --muted:#b6b6b6; 
+        --line:#2a2a2a;
+        --brand:#2a69ac;
+        --brand2:#1e4e8c;
+        --ok:#28a745; 
+        --warn:#5a8dee;
+        --danger:#dc3545;
+    }
+    * { box-sizing: border-box; }
+    body { 
+        margin:0; 
+        font-family: 'Poppins', Arial, Helvetica, sans-serif; 
+        background: var(--bg); 
+        color:#eee; 
+        font-size: 18px;
+        line-height: 1.6;
+    }
+    header {
+        background: linear-gradient(90deg, var(--brand), var(--brand2));
+        padding: 24px; 
+        font-size: 28px; 
+        font-weight: 700; 
+        text-align:center;
+        box-shadow: 0 3px 15px rgba(0,0,0,.5);
+        letter-spacing: 1.2px;
+        user-select:none;
+    }
+    .container { 
+        max-width: 1100px; 
+        margin: 32px auto; 
+        padding: 0 24px; 
+    }
+    .toolbar {
+        display:flex; 
+        gap:16px; 
+        flex-wrap: wrap; 
+        align-items:center; 
+        justify-content: space-between;
+        margin-bottom:24px;
+    }
+    .search {
+        display:flex; 
+        gap:12px; 
+        flex:1; 
+        min-width:280px;
+        background: var(--card); 
+        border:1.5px solid var(--line); 
+        border-radius:14px; 
+        padding:12px 16px;
+        box-shadow: inset 0 0 8px rgba(90, 140, 238, 0.3);
+        transition: border-color 0.3s ease;
+    }
+    .search:focus-within {
+        border-color: var(--brand);
+        box-shadow: 0 0 8px var(--brand);
+    }
+    .search input {
+        flex:1; 
+        background: transparent; 
+        border:0; 
+        outline:none; 
+        color:#eee; 
+        font-size: 1.1rem;
+        font-weight: 500;
+        padding:8px 12px;
+    }
+    .btn {
+        display:inline-flex; 
+        align-items:center; 
+        gap:12px;
+        background: var(--brand); 
+        border:0; 
+        color:#fff; 
+        padding:14px 24px;
+        border-radius:14px; 
+        cursor:pointer; 
+        font-weight:700; 
+        text-decoration:none;
+        font-size: 1.1rem;
+        box-shadow: 0 6px 20px rgba(42,105,172,0.6);
+        transition: transform .15s ease, box-shadow .3s ease, background .3s ease;
+        white-space: nowrap;
+        user-select:none;
+    }
+    .btn:hover { 
+        background: var(--brand2); 
+        transform: translateY(-2px); 
+        box-shadow: 0 8px 28px rgba(30,78,140,0.8);
+    }
+    .btn:active { 
+        transform: translateY(0); 
+        box-shadow: 0 4px 12px rgba(30,78,140,0.5);
+    }
+    .btn.secondary { 
+        background:#2d2d2d; 
+        box-shadow:none; 
+        color: var(--muted);
+        font-weight: 600;
+    }
+    .btn.secondary:hover { 
+        background:#3a3a3a; 
+        color:#eee;
+    }
+    .card {
+        background: var(--card); 
+        border:1px solid var(--line); 
+        border-radius:18px; 
+        overflow: hidden;
+        box-shadow: 0 0 25px rgba(42,105,172,0.25);
+    }
+    table { 
+        width:100%; 
+        border-collapse: collapse; 
+    }
+    thead th {
+        background:#232323; 
+        color:#ccc; 
+        font-weight:700; 
+        text-align:left;
+        padding:16px 20px; 
+        border-bottom:1.5px solid var(--line); 
+        font-size:16px; 
+        letter-spacing:.3px;
+        text-transform: uppercase;
+    }
+    tbody td {
+        padding:16px 20px; 
+        border-bottom:1.2px solid var(--line); 
+        vertical-align: middle;
+        font-size: 16px; 
+        color:#ddd;
+    }
+    tr:hover td { background:#252525; transition: background 0.2s ease; }
+
+    .tag {
+        display:inline-block; 
+        padding:8px 14px; 
+        border-radius:999px; 
+        font-size:14px; 
+        font-weight:700;
+        background:#2b2b2b; 
+        color:#ddd; 
+        border:1.5px solid var(--line);
+        min-width: 70px;
+        text-align: center;
+        user-select:none;
+    }
+    .tag.warn { 
+        background: rgba(90,140,238,0.15); 
+        color:#5a8dee; 
+        border-color: rgba(31,62,235,0.35); 
+    }
+    .tag.danger { 
+        background: rgba(220,53,69,.12); 
+        color:#ffc2c8; 
+        border-color: rgba(129, 33, 43, 0.35); 
+    }
+
+    .actions { 
+        display:flex; 
+        gap:12px; 
+        justify-content:flex-end;
+    }
+    .btn-delete { 
+        background: var(--danger); 
+        padding: 10px 16px;
+        font-size: 14px;
+        border-radius: 12px;
+        transition: background 0.3s ease;
+        user-select:none;
+        border:none;
+        cursor:pointer;
+    }
+    .btn-delete:hover { background:#c82333; }
+    .muted { 
+        color: var(--muted); 
+        font-size: 14px; 
+    }
+
+    @media (max-width: 740px){
+        thead { display:none; }
+        table, tbody, tr, td { display:block; width:100%; }
+        tbody td { border-bottom: 1px dashed var(--line); padding-left: 50%; position: relative; }
+        tbody td::before { 
+            content: attr(data-label); 
+            font-weight:700; 
+            color:#bbb; 
+            display:block; 
+            position: absolute; 
+            left: 20px; 
+            top: 16px;
+            font-size: 14px;
+            text-transform: uppercase;
+            user-select:none;
+        }
+        tbody tr { padding:16px 10px; }
+        .actions { justify-content:flex-start; margin-top: 12px; }
+        .btn-delete { width: 100%; text-align:center; }
+    }
+    /* Form modal */
+    #modal {
+        position: fixed;
+        top: 0; left: 0; right: 0; bottom: 0;
+        background: rgba(0,0,0,0.8);
+        display: none;
+        justify-content: center;
+        align-items: center;
+        z-index: 10;
+    }
+    #modal.active {
+        display: flex;
+    }
+    #modal .modal-content {
+        background: var(--card);
+        padding: 30px 40px;
+        border-radius: 12px;
+        box-shadow: 0 0 30px rgba(0,0,0,0.8);
+        width: 100%;
+        max-width: 420px;
+    }
+    #modal label {
+        display: block;
+        margin-bottom: 6px;
+        font-weight: 600;
+    }
+    #modal input {
+        width: 100%;
+        padding: 12px;
+        margin-bottom: 20px;
+        border-radius: 8px;
+        border: none;
+        outline: none;
+        font-size: 1.1rem;
+    }
+    #modal button {
+        background: var(--ok);
+        border: none;
+        color: white;
+        padding: 14px;
+        width: 100%;
+        font-weight: 700;
+        font-size: 1.1rem;
+        border-radius: 10px;
+        cursor: pointer;
+        transition: background 0.3s ease;
+    }
+    #modal button:hover {
+        background: #218838;
+    }
+</style>
+</head>
+<body>
+<header>🏋️ Academia de Marcel</header>
+
+<div class="container">
+
+    <div class="toolbar">
+        <div class="search">
+            <input type="text" id="searchInput" placeholder="Pesquisar por nome, telefone ou CPF..." />
+            <button class="btn secondary" id="btnSearch">🔍 Buscar</button>
+        </div>
+        <button class="btn" id="btnAdd">➕ Cadastrar Novo</button>
+    </div>
+
+    <div class="card" role="table" aria-label="Lista de clientes cadastrados">
+        <table>
+            <thead>
+                <tr>
+                    <th scope="col">Nome</th>
+                    <th scope="col">Telefone</th>
+                    <th scope="col">CPF</th>
+                    <th scope="col">Data cadastro</th>
+                    <th scope="col">Vencimento (+30 dias)</th>
+                    <th scope="col">Dias restantes</th>
+                    <th scope="col" style="text-align:right">Ações</th>
+                </tr>
+            </thead>
+            <tbody id="tableBody">
+                <!-- Linhas geradas pelo JS -->
+            </tbody>
+        </table>
+    </div>
+
+    <p class="muted" style="margin-top:20px; font-size: 14px;">
+        * O vencimento considera 30 dias corridos a partir do cadastro.
+    </p>
+</div>
+
+<!-- Modal cadastro -->
+<div id="modal">
+    <div class="modal-content">
+        <h2>Cadastrar Cliente</h2>
+        <form id="formCadastro">
+            <label for="nome">Nome</label>
+            <input type="text" id="nome" name="nome" required />
+            <label for="telefone">Telefone</label>
+            <input type="text" id="telefone" name="telefone" required />
+            <label for="cpf">CPF</label>
+            <input type="text" id="cpf" name="cpf" required />
+            <button type="submit">Salvar</button>
+            <button type="button" id="btnCancel" style="margin-top: 10px; background:#dc3545;">Cancelar</button>
+        </form>
+    </div>
+</div>
+
+<script>
+(() => {
+    // Constantes
+    const STORAGE_KEY = 'academiaClientes';
+
+    // Elementos
+    const tableBody = document.getElementById('tableBody');
+    const searchInput = document.getElementById('searchInput');
+    const btnSearch = document.getElementById('btnSearch');
+    const btnAdd = document.getElementById('btnAdd');
+    const modal = document.getElementById('modal');
+    const formCadastro = document.getElementById('formCadastro');
+    const btnCancel = document.getElementById('btnCancel');
+
+    // Pega clientes do localStorage (ou vazio)
+    function getClientes() {
+        const data = localStorage.getItem(STORAGE_KEY);
+        return data ? JSON.parse(data) : [];
+    }
+
+    // Salva clientes no localStorage
+    function saveClientes(clientes) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(clientes));
+    }
+
+    // Formata data para dd/mm/yyyy
+    function formatDate(date) {
+        const d = new Date(date);
+        return d.toLocaleDateString('pt-BR');
+    }
+
+    // Calcula dias restantes para vencimento +30 dias
+    function calculaDiasRestantes(dataCadastro) {
+        const vencimento = new Date(dataCadastro);
+        vencimento.setDate(vencimento.getDate() + 30);
+        const hoje = new Date();
+        // Zera hora para contar só dias
+        vencimento.setHours(0,0,0,0);
+        hoje.setHours(0,0,0,0);
+        const diffTime = vencimento - hoje;
+        return Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+    }
+
+    // Renderiza a tabela de clientes (filtra se pesquisa)
+    function renderTable(pesquisa = '') {
+        const clientes = getClientes();
+        const filtro = pesquisa.trim().toLowerCase();
+
+        // Filtrar clientes que contenham o texto na nome, telefone ou cpf
+        const clientesFiltrados = clientes.filter(c => 
+            c.nome.toLowerCase().includes(filtro) ||
+            c.telefone.toLowerCase().includes(filtro) ||
+            c.cpf.toLowerCase().includes(filtro)
+        );
+
+        // Limpa tabela
+        tableBody.innerHTML = '';
+
+        if (clientesFiltrados.length === 0) {
+            tableBody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:30px; font-size: 18px; color:#bbb;">
+                Nenhum cliente cadastrado.</td></tr>`;
+            return;
+        }
+
+        // Gera linhas
+        clientesFiltrados.forEach(c => {
+            const diasRestantes = calculaDiasRestantes(c.dataCadastro);
+            let classeTag = '';
+            let textoTag = '';
+
+            if (diasRestantes < 0) {
+                classeTag = 'danger';
+                textoTag = `Vencido há ${Math.abs(diasRestantes)} dia(s)`;
+            } else if (diasRestantes <= 5) {
+                classeTag = 'warn';
+                textoTag = `${diasRestantes} dia(s)`;
+            } else {
+                textoTag = `${diasRestantes} dia(s)`;
+            }
+
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td data-label="Nome">${c.nome}</td>
+                <td data-label="Telefone"><span class="muted">${c.telefone}</span></td>
+                <td data-label="CPF"><span class="muted">${c.cpf}</span></td>
+                <td data-label="Data cadastro">${formatDate(c.dataCadastro)}</td>
+                <td data-label="Vencimento">${formatDate(new Date(new Date(c.dataCadastro).setDate(new Date(c.dataCadastro).getDate() + 30)))}</td>
+                <td data-label="Dias restantes"><span class="tag ${classeTag}">${textoTag}</span></td>
+                <td data-label="Ações" style="text-align:right">
+                    <button class="btn-delete" data-id="${c.id}" title="Excluir">🗑 Excluir</button>
+                </td>
+            `;
+            tableBody.appendChild(tr);
+        });
+
+        // Adiciona evento para botões de excluir
+        document.querySelectorAll('.btn-delete').forEach(btn => {
+            btn.addEventListener('click', e => {
+                const id = e.target.getAttribute('data-id');
+                if (confirm('Tem certeza que deseja excluir este cliente?')) {
+                    excluirCliente(id);
+                }
+            });
+        });
+    }
+
+    // Gera ID único (simples)
+    function gerarId() {
+        return Date.now().toString() + Math.floor(Math.random() * 1000);
+    }
+
+    // Adiciona cliente
+    function adicionarCliente(cliente) {
+        const clientes = getClientes();
+        clientes.push(cliente);
+        saveClientes(clientes);
+        renderTable();
+    }
+
+    // Excluir cliente
+    function excluirCliente(id) {
+        let clientes = getClientes();
+        clientes = clientes.filter(c => c.id !== id);
+        saveClientes(clientes);
+        renderTable(searchInput.value);
+    }
+
+    // Abrir modal
+    function abrirModal() {
+        modal.classList.add('active');
+        formCadastro.reset();
+        document.getElementById('nome').focus();
+    }
+
+    // Fechar modal
+    function fecharModal() {
+        modal.classList.remove('active');
+    }
+
+    // Inicialização
+    function init() {
+        renderTable();
+
+        btnSearch.addEventListener('click', e => {
+            e.preventDefault();
+            renderTable(searchInput.value);
+        });
+
+        btnAdd.addEventListener('click', e => {
+            e.preventDefault();
+            abrirModal();
+        });
+
+        btnCancel.addEventListener('click', e => {
+            e.preventDefault();
+            fecharModal();
+        });
+
+        formCadastro.addEventListener('submit', e => {
+            e.preventDefault();
+            const nome = formCadastro.nome.value.trim();
+            const telefone = formCadastro.telefone.value.trim();
+            const cpf = formCadastro.cpf.value.trim();
+            if (nome && telefone && cpf) {
+                const novoCliente = {
+                    id: gerarId(),
+                    nome,
+                    telefone,
+                    cpf,
+                    dataCadastro: new Date
